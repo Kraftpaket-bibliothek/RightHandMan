@@ -2,7 +2,7 @@
 
 # RightHandMan
 
-### *Your AI Chief of Staff. 30 seconds. Zero cloud leaks.*
+### *Your AI Right Hand Man for every task of yours. 30 seconds. Zero cloud leaks.*
 
 ![Privacy First](https://img.shields.io/badge/Privacy-100%25%20On--Device-2EA44F?style=for-the-badge)
 ![Latency](https://img.shields.io/badge/Target%20Latency-%3C%2030s-007EC6?style=for-the-badge)
