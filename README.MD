@@ -1,47 +1,44 @@
+<div align="center">
+
 # RightHandMan
+
+### *Your AI Chief of Staff. 30 seconds. Zero cloud leaks.*
 
 ![Privacy First](https://img.shields.io/badge/Privacy-100%25%20On--Device-2EA44F?style=for-the-badge)
 ![Latency](https://img.shields.io/badge/Target%20Latency-%3C%2030s-007EC6?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/Platform-Phone%20%26%20Laptop-6F42C1?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
 
-> **Your personal AI Manager—built to handle your daily digital life in under 30 seconds, without ever giving up your privacy.**
+</div>
 
 ---
 
-## The Problem
+## Stop Babysitting Your Phone
 
-People spend hours every day switching between apps—replying to messages, scheduling meetings, and managing routine tasks. Existing AI assistants either:
-- **Expose personal data** to cloud providers, or
-- **Lack context** about your personality, current mood, and preferences.
+Every day, you lose hours jumping between apps—replying to messages, scheduling meetings, and repeating the same routine tasks.
 
-## The Solution
-
-**RightHandMan** is a decentralized, privacy-first AI Manager that runs on your phone or laptop. It learns your likes, dislikes, and emotional state locally, connects to your everyday apps, and executes tasks end-to-end—so you spend less time on your screen.
+Most AI assistants either **ship your personal life to the cloud** or **act like they've never met you**.  
+**RightHandMan** runs on your device, knows your mood and preferences, and gets things done in **under 30 seconds**—without ever handing your data to an API provider.
 
 ---
 
-## Key Capabilities
+## What It Does
 
-| Capability | What It Means for the User |
-| :--- | :--- |
-| **Voice & Text Interaction** | Talk or type naturally—RightHandMan understands both your request and your emotional state. |
-| **Seamless App Automation** | Connects with tools like **Gmail**, **WhatsApp**, **ChatGPT**, and **Gemini** to act on your behalf. |
-| **Under-30-Second Execution** | Parallel background agents complete multi-step tasks quickly without constant prompts. |
-| **Agent-to-Agent Scheduling** | Coordinates directly with other users' RightHandMan agents to arrange meetups effortlessly. |
-| **Complete Data Ownership** | Your profile never leaves your device, is encrypted at rest, and can be permanently erased at any time. |
-| **Model Freedom** | Switch seamlessly between OpenAI, Gemini, Sarvam, or local AI models. |
-
----
-
-## Why RightHandMan?
-
-- **Zero-Knowledge Privacy**: External AI providers never receive your personal profile.
-- **Emotion- & Personality-Aware**: Responses and actions adapt to how you feel and what you prefer.
-- **Built for Everyday Life**: Designed to reduce manual phone usage, not add another app to manage.
+| | Capability | Why It Matters |
+| :---: | :--- | :--- |
+| **🎙️** | **Voice & Text, Zero Friction** | Talk or type naturally—RightHandMan reads both your request and your emotional state. |
+| **⚡** | **Under-30-Second Execution** | Parallel background agents finish multi-step tasks without nagging you for confirmation. |
+| **🔗** | **Seamless App Automation** | Connects with **Gmail**, **WhatsApp**, **ChatGPT**, **Gemini**, and more to act on your behalf. |
+| **🤝** | **Agent-to-Agent Meetups** | Your RightHandMan coordinates directly with other users' agents to lock in meetings. |
+| **🔒** | **Total Data Ownership** | Encrypted on-device, never shared with model providers, and erasable in one tap. |
+| **🧠** | **Model Freedom** | Switch between OpenAI, Gemini, Sarvam, or local models anytime. |
 
 ---
 
-## License
+<div align="center">
 
-See [LICENSE](LICENSE).
+**Built for people who want their time back.**
+
+[License](LICENSE)
+
+</div>
