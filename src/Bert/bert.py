@@ -1,5 +1,5 @@
 import json
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import torch
 import torch.nn.functional as F
@@ -36,6 +36,9 @@ class BertEncoder:
             "last_hidden_states": outputs.last_hidden_state.tolist(),
             **kwargs
         }
+
+    def analyzeUserCommand(self, prompt):
+        pass
 
 
 class Analyzer(BertEncoder):
@@ -195,7 +198,7 @@ class Analyzer(BertEncoder):
 
         return [task for task in tasks if isinstance(task, dict) and task.get("selected") is True]
 
-    def analyzeUserCommand(self, text: str, threshold: float = 0.75) -> Dict[str, Any]:
+    def analyzeUserCommand(self, text: str, threshold: float = 0.75) -> Dict[str, Any]: # type: ignore
         """Analyzes user text for multi-label intent and emotion combinations."""
         self._ensure_label_embeddings()
         text_emb = self._get_cls_embedding(text)
@@ -214,5 +217,135 @@ class Analyzer(BertEncoder):
             "labels": matched_labels,
             "scores": scores,
             "is_command": "command" in matched_labels,
+        }
+
+
+class ExecutionTierRouter(BertEncoder):
+
+    _TIER_PROTOTYPES: Dict[str, str] = {
+        "local": "Simple routine personal command, quick message, reminder, or private on-device task.",
+        "cloud": "Complex multi-step reasoning, deep research, synthesis, or heavy analysis requiring cloud AI.",
+    }
+
+    def __init__(self, wrapped: BertEncoder):
+        self._wrapped = wrapped
+        self._tier_embeddings: Dict[str, torch.Tensor] = {}
+
+    def encode(self, text: str, **kwargs) -> Dict[str, Any]:
+        return self._wrapped.encode(text, **kwargs)
+
+    def _cls_vector(self, text: str) -> torch.Tensor:
+        encoded = self.encode(text)
+        return torch.tensor(encoded["last_hidden_states"][0][0], dtype=torch.float32)
+
+    def _ensure_tier_embeddings(self) -> None:
+        if not self._tier_embeddings:
+            self._tier_embeddings = {
+                tier: self._cls_vector(prompt)
+                for tier, prompt in self._TIER_PROTOTYPES.items()
+            }
+
+    def select_model(
+        self,
+        prompt: str,
+        tasks: Optional[List[Dict[str, Any]]] = None,
+        emotion_result: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        """Uses BERT embeddings to decide whether the task should run on local AI or cloud AI."""
+        self._ensure_tier_embeddings()
+        analysis = emotion_result or (
+            self._wrapped.analyzeUserCommand(prompt)
+            if hasattr(self._wrapped, "analyzeUserCommand")
+            else {"is_command": False, "labels": []}
+        )
+        tasks = tasks or []
+
+        if any(t.get("requires_cloud") is True for t in tasks):
+            return {
+                "model_tier": "cloud",
+                "needs_cloud": True,
+                "scores": {},
+                "reason": "Selected task explicitly requires cloud capabilities.",
+                "analysis": analysis,
+            }
+
+        task_names = ", ".join(str(t.get("name", "")) for t in tasks if t.get("name"))
+        assert analysis is not None
+        emotions = ", ".join(analysis.get("labels", []))
+        query_vec = self._cls_vector(f"{prompt} | tasks: {task_names} | emotions: {emotions}")
+
+        scores = {
+            tier: round(float(F.cosine_similarity(query_vec.unsqueeze(0), proto.unsqueeze(0)).item()), 4)
+            for tier, proto in self._tier_embeddings.items()
+        }
+        needs_cloud = scores["cloud"] > scores["local"]
+        model_tier = "cloud" if needs_cloud else "local"
+
+        return {
+            "model_tier": model_tier,
+            "needs_cloud": needs_cloud,
+            "scores": scores,
+            "reason": f"BERT routing selected {model_tier} AI (local={scores['local']}, cloud={scores['cloud']}).",
+            "analysis": analysis,
+        }
+
+
+class TaskToolResolver(BertEncoder):
+    """Decorator wrapping BertEncoder to select the tool(s) required to execute a user command."""
+
+    def __init__(self, wrapped: BertEncoder):
+        self._wrapped = wrapped
+
+    def encode(self, text: str, **kwargs) -> Dict[str, Any]:
+        return self._wrapped.encode(text, **kwargs)
+
+    def _cls_vector(self, text: str) -> torch.Tensor:
+        encoded = self.encode(text)
+        return torch.tensor(encoded["last_hidden_states"][0][0], dtype=torch.float32)
+
+    def select_tools(
+        self,
+        prompt: str,
+        available_tools: List[Dict[str, Any]],
+        tasks: Optional[List[Dict[str, Any]]] = None,
+        emotion_result: Optional[Dict[str, Any]] = None,
+        threshold: float = 0.75,
+    ) -> Dict[str, Any]:
+        """Selects the tool or list of tools needed for the prompt, emotion, and task."""
+        analysis = emotion_result or self.analyzeUserCommand(prompt)
+        assert analysis is not None
+        if not available_tools:
+            return {"selected_tools": [], "scores": {}, "analysis": analysis}
+
+        task_names = ", ".join(str(t.get("name", "")) for t in (tasks or []) if t.get("name"))
+        emotions = ", ".join(analysis.get("labels", []))
+        query_text = f"{prompt} | tasks: {task_names} | emotions: {emotions}".strip()
+        query_vec = self._cls_vector(query_text)
+
+        scores: Dict[str, float] = {}
+        selected_tools: List[Dict[str, Any]] = []
+        top_tool: Optional[Dict[str, Any]] = None
+        top_score = float("-inf")
+
+        for tool in available_tools:
+            name = str(tool.get("name", ""))
+            desc = str(tool.get("description", name))
+            tool_vec = self._cls_vector(f"{name}: {desc}")
+            sim = round(float(F.cosine_similarity(query_vec.unsqueeze(0), tool_vec.unsqueeze(0)).item()), 4)
+            scores[name] = sim
+            if sim >= threshold:
+                selected_tools.append(tool)
+            if sim > top_score:
+                top_score = sim
+                top_tool = tool
+
+        assert analysis is not None
+        if not selected_tools and analysis.get("is_command") and top_tool is not None:
+            selected_tools = [top_tool]
+
+        return {
+            "selected_tools": selected_tools,
+            "scores": scores,
+            "analysis": analysis,
         }
 
